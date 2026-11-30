@@ -5,11 +5,12 @@ import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
 class GifGridWidget extends StatelessWidget {
   const GifGridWidget({
     required this.gifs,
+    required this.onGifTap,
     super.key,
   });
 
   final List<Gif> gifs;
-
+  final ValueChanged<Gif> onGifTap;
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
@@ -21,8 +22,12 @@ class GifGridWidget extends StatelessWidget {
           (context, index) {
             final gif = gifs[index];
 
-            return ClipRRect(
+            return Material(
+              color: colors.surfaceVariant,
               borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => onGifTap(gif),
               child: Image.network(
                 gif.previewUrl,
                 fit: BoxFit.cover,
@@ -35,6 +40,7 @@ class GifGridWidget extends StatelessWidget {
                     ),
                   );
                 },
+              ),
               ),
             );
           },

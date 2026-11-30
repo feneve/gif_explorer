@@ -2,18 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/states/explorer_state.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/widget/gif_grade_widget.dart';
+import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
 
 
 class TrendingContentWidget extends StatelessWidget {
   const TrendingContentWidget({
     required this.state,
     required this.onRetry,
+    required this.onGifTap,
     super.key,
   });
 
   final ExplorerState state;
   final VoidCallback onRetry;
-
+  final ValueChanged<Gif> onGifTap;
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
@@ -31,7 +33,7 @@ class TrendingContentWidget extends StatelessWidget {
         );
 
       case ExplorerStateEnum.success:
-        return GifGridWidget(gifs: state.gifs);
+        return GifGridWidget(gifs: state.gifs, onGifTap: onGifTap);
 
       case ExplorerStateEnum.empty:
         return SliverToBoxAdapter(

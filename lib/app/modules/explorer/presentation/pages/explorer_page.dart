@@ -34,10 +34,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
     _requestedTrending = true;
 
     unawaited(
-      context.read<ExplorerController>().loadTrendingGifs(
-            limit: 4,
-            offset: 0,
-          ),
+      context.read<ExplorerController>().loadTrendingGifs(limit: 4, offset: 0),
     );
   }
 
@@ -66,19 +63,16 @@ class _ExplorerPageState extends State<ExplorerPage> {
   void _searchCategory(String query) {
     unawaited(
       context.read<ExplorerController>().searchGifs(
-            limit: 4,
-            offset: 0,
-            query: query,
-          ),
+        limit: 4,
+        offset: 0,
+        query: query,
+      ),
     );
   }
 
   void _showTrending() {
     unawaited(
-      context.read<ExplorerController>().loadTrendingGifs(
-            limit: 4,
-            offset: 0,
-          ),
+      context.read<ExplorerController>().loadTrendingGifs(limit: 4, offset: 0),
     );
   }
 
@@ -87,22 +81,11 @@ class _ExplorerPageState extends State<ExplorerPage> {
     final query = controller.state.searchQuery;
 
     if (query == null) {
-      unawaited(
-        controller.loadTrendingGifs(
-          limit: 4,
-          offset: 0,
-        ),
-      );
+      unawaited(controller.loadTrendingGifs(limit: 4, offset: 0));
       return;
     }
 
-    unawaited(
-      controller.searchGifs(
-        limit: 4,
-        offset: 0,
-        query: query,
-      ),
-    );
+    unawaited(controller.searchGifs(limit: 4, offset: 0, query: query));
   }
 
   @override
@@ -116,50 +99,17 @@ class _ExplorerPageState extends State<ExplorerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final themeController = context.watch<ThemeController>();
+  
     final explorerController = context.watch<ExplorerController>();
     final explorerState = explorerController.state;
     final colors = Theme.of(context).extension<AppColors>()!;
-    final isDark = themeController.state.themeMode == ThemeMode.dark;
+   
 
     final feedTitle = explorerState.searchQuery == null
         ? 'Trending'
         : 'Resultados para "${explorerState.searchQuery}"';
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      appBar: AppBar(
-        backgroundColor: colors.surface,
-        foregroundColor: colors.text,
-        title: RichText(
-          text: TextSpan(
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: colors.text,
-            ),
-            children: [
-              TextSpan(
-                text: 'GIF ',
-                style: TextStyle(color: colors.primary),
-              ),
-              const TextSpan(text: 'Explorer'),
-            ],
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip:
-                isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro',
-            onPressed: themeController.toggleTheme,
-            icon: Icon(
-              isDark ? Icons.light_mode : Icons.dark_mode,
-              color: colors.text,
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
+    return SafeArea(
         bottom: false,
         child: CustomScrollView(
           controller: _scrollController,
@@ -181,15 +131,11 @@ class _ExplorerPageState extends State<ExplorerPage> {
                   decoration: InputDecoration(
                     hintText: 'Search for GIFs...',
                     hintStyle: TextStyle(color: colors.textMuted),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: colors.textMuted,
-                    ),
+                    prefixIcon: Icon(Icons.search, color: colors.textMuted),
                     errorText: explorerState.searchInputError,
                     filled: true,
                     fillColor: colors.surfaceVariant,
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 14),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(28),
                       borderSide: BorderSide.none,
@@ -214,10 +160,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Text(
-                      'See all',
-                      style: TextStyle(color: colors.primary),
-                    ),
+                    Text('See all', style: TextStyle(color: colors.primary)),
                   ],
                 ),
               ),
@@ -305,15 +248,16 @@ class _ExplorerPageState extends State<ExplorerPage> {
             TrendingContentWidget(
               state: explorerState,
               onRetry: _retryCurrentFeed,
+              onGifTap: (gif) {
+                context.pushNamed('/viewer',arguments: gif);
+              },
             ),
 
             if (explorerState.isLoadingMore)
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.all(24),
-                  child: Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: Center(child: CircularProgressIndicator()),
                 ),
               ),
 
@@ -331,9 +275,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
                       const SizedBox(height: 8),
                       TextButton(
                         onPressed: () {
-                          unawaited(
-                            explorerController.loadMoreTrendingGifs(),
-                          );
+                          unawaited(explorerController.loadMoreTrendingGifs());
                         },
                         child: const Text('Tentar novamente'),
                       ),
@@ -342,36 +284,12 @@ class _ExplorerPageState extends State<ExplorerPage> {
                 ),
               ),
 
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 24),
-            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: (index) {
-          // As rotas de Collection e Viewer serão conectadas depois.
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Explore',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.favorite_border),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Collection',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.play_arrow_outlined),
-            selectedIcon: Icon(Icons.play_arrow),
-            label: 'Viewer',
-          ),
-        ],
-      ),
-    );
+      );
+      
+    
   }
 }
 
@@ -399,10 +317,7 @@ class _CategoryPill extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Center(
-              child: Text(
-                label,
-                style: TextStyle(color: colors.text),
-              ),
+              child: Text(label, style: TextStyle(color: colors.text)),
             ),
           ),
         ),

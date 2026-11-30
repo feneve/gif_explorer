@@ -131,7 +131,7 @@ class ExplorerController extends ReactiveController<ExplorerState> {
       state.copyWith(
         stateEnum: ExplorerStateEnum.loading,
         gifs: const [],
-        searchQuey: normalizedQuery,
+        searchQuery: normalizedQuery,
         hasMore: false,
         isLoadingMore: false,
         clearErrorMensagem: true,

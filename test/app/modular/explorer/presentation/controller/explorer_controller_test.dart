@@ -15,6 +15,7 @@ const testGif = Gif(
   originalUrl: 'https://example.com/original.gif',
 );
 
+
 class FakeExplorerRepository implements IExplorerRepository {
   FakeExplorerRepository({
     required this.resultsByOffset,
@@ -26,6 +27,9 @@ class FakeExplorerRepository implements IExplorerRepository {
 
   final List<int> receivedLimits = [];
   final List<int> receivedOffsets = [];
+
+  final List<int> receivedSearchLimits = [];
+  final List<int> receivedSearchOffsets = [];
   final List<String> receivedQueries = [];
 
   @override
@@ -46,13 +50,14 @@ class FakeExplorerRepository implements IExplorerRepository {
     required int offset,
     required String query,
   }) async {
+    receivedSearchLimits.add(limit);
+    receivedSearchOffsets.add(offset);
     receivedQueries.add(query);
 
     return searchResultsByOffset[offset] ??
         Right<IFailure, List<Gif>>([]);
   }
 }
-
 void main() {
   ExplorerController createController(
     FakeExplorerRepository repository,
@@ -153,4 +158,51 @@ void main() {
     expect(repository.receivedOffsets, [0, 4]);
     expect(controller.state.isLoadingMore, isFalse);
   });
+
+  test('continua a busca com o mesmo termo e offset correto', () async {
+  final firstPage = List.generate(
+    4,
+    (index) => Gif(
+      id: 'search-${index + 1}',
+      title: 'Resultado ${index + 1}',
+      previewUrl: 'https://example.com/preview-${index + 1}.gif',
+      originalUrl: 'https://example.com/original-${index + 1}.gif',
+    ),
+  );
+
+  final secondPage = List.generate(
+    4,
+    (index) => Gif(
+      id: 'search-${index + 5}',
+      title: 'Resultado ${index + 5}',
+      previewUrl: 'https://example.com/preview-${index + 5}.gif',
+      originalUrl: 'https://example.com/original-${index + 5}.gif',
+    ),
+  );
+
+  final repository = FakeExplorerRepository(
+    resultsByOffset: {},
+    searchResultsByOffset: {
+      0: Right<IFailure, List<Gif>>(firstPage),
+      4: Right<IFailure, List<Gif>>(secondPage),
+    },
+  );
+
+  final controller = createController(repository);
+  addTearDown(controller.dispose);
+
+  await controller.searchGifs(
+    limit: 4,
+    offset: 0,
+    query: '  funny  ',
+  );
+  await controller.loadMoreTrendingGifs();
+
+  expect(controller.state.searchQuery, 'funny');
+  expect(controller.state.gifs, [...firstPage, ...secondPage]);
+  expect(controller.state.gifs, hasLength(8));
+  expect(repository.receivedSearchLimits, [4, 4]);
+  expect(repository.receivedSearchOffsets, [0, 4]);
+  expect(repository.receivedQueries, ['funny', 'funny']);
+});
 }

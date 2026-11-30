@@ -33,7 +33,7 @@ class ExplorerState extends ReactiveState {
     String? loadMoreError,
     bool clearErrorMensagem = false,
     bool clearLoadMoreError = false,
-    String? searchQuey,
+    String? searchQuery,
     String? searchInputError,
     bool clearSearchQuery = false,
     bool clearSearchInputError = false,
@@ -50,7 +50,7 @@ class ExplorerState extends ReactiveState {
           ? null
           : loadMoreError ?? this.loadMoreError,
      searchQuery:
-          clearSearchQuery ? null : searchQuery ?? searchQuery,
+          clearSearchQuery ? null : searchQuery ?? this.searchQuery,
       searchInputError: clearSearchInputError
           ? null
           : searchInputError ?? this.searchInputError,
