@@ -9,6 +9,8 @@ class AppWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeController = context.watch<ThemeController>();
+    
+
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

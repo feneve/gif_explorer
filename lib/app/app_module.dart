@@ -1,5 +1,5 @@
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:gif_explorer/app/core/presentation/app_shell_page.dart';
+import 'package:gif_explorer/app/modules/bottom_menu/presentation/pages/app_shell_page.dart';
 import 'package:gif_explorer/app/modules/explorer/explorer_module.dart';
 import 'package:gif_explorer/app/modules/viewer/viewer_module.dart';
 
