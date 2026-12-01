@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
-import 'package:gif_explorer/app/core/themes/theme_controller.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/explorer_controller.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/widget/trending_content_widget.dart';
 

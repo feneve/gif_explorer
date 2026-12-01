@@ -3,15 +3,19 @@ import 'package:gif_explorer/app/modules/bottom_menu/presentation/pages/app_shel
 import 'package:gif_explorer/app/modules/explorer/explorer_module.dart';
 
 
+
+
 void registerBotaoMenuRoutes(ModularContext c) {
   c.route(
     '/bottom-menu',
-
+    //redireciona pra "null" quando chama essa rota por causa do guards
+   // guards:[ ( RouteState state )=> null],
     child: (context, state) => const AppShellPage(),
     children: (c) {
       c.module(explorerModulo
       );
-      
+    
+
     },
   );
 }
