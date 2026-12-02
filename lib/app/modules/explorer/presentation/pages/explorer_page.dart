@@ -16,25 +16,21 @@ class ExplorerPage extends StatefulWidget {
 class _ExplorerPageState extends State<ExplorerPage> {
   final ScrollController _scrollController = ScrollController();
 
-  bool _requestedTrending = false;
-
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-  }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
 
-    if (_requestedTrending) return;
-
-    _requestedTrending = true;
-
-    unawaited(
-      context.read<ExplorerController>().loadTrendingGifs(limit: 4, offset: 0),
-    );
+      unawaited(
+        context.read<ExplorerController>().loadTrendingGifs(
+          limit: 4,
+          offset: 0,
+        ),
+      );
+    });
   }
 
   void _onScroll() {
@@ -96,199 +92,175 @@ class _ExplorerPageState extends State<ExplorerPage> {
     super.dispose();
   }
 
+  // Mantenha aqui o seu método build atual, sem alterações.
+
   @override
   Widget build(BuildContext context) {
-  
     final explorerController = context.watch<ExplorerController>();
     final explorerState = explorerController.state;
     final colors = Theme.of(context).extension<AppColors>()!;
-   
 
     final feedTitle = explorerState.searchQuery == null
         ? 'Trending'
-        : 'Resultados para "${explorerState.searchQuery}"';
+        : 'Categoria: ${explorerState.searchQuery}';
 
     return SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: TextField(
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (query) {
-                    unawaited(
-                      explorerController.searchGifs(
-                        limit: 4,
-                        offset: 0,
-                        query: query,
-                      ),
-                    );
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search for GIFs...',
-                    hintStyle: TextStyle(color: colors.textMuted),
-                    prefixIcon: Icon(Icons.search, color: colors.textMuted),
-                    errorText: explorerState.searchInputError,
-                    filled: true,
-                    fillColor: colors.surfaceVariant,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(28),
-                      borderSide: BorderSide.none,
+      bottom: false,
+      child: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: TextField(
+                textInputAction: TextInputAction.search,
+                onSubmitted: (query) {
+                  unawaited(
+                    explorerController.searchGifs(
+                      limit: 4,
+                      offset: 0,
+                      query: query,
                     ),
+                  );
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search for GIFs...',
+                  hintStyle: TextStyle(color: colors.textMuted),
+                  prefixIcon: Icon(Icons.search, color: colors.textMuted),
+                  errorText: explorerState.searchInputError,
+                  filled: true,
+                  fillColor: colors.surfaceVariant,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(28),
+                    borderSide: BorderSide.none,
                   ),
                 ),
               ),
             ),
+          ),
 
-            // Categorias acima do feed.
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Categories',
-                      style: TextStyle(
-                        color: colors.text,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+          // Categorias acima do feed.
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Categories',
+                    style: TextStyle(
+                      color: colors.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
                     ),
-                    Text('See all', style: TextStyle(color: colors.primary)),
-                  ],
-                ),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 48,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _CategoryPill(
-                      label: '🔥 Trending',
-                      colors: colors,
-                      onTap: _showTrending,
-                    ),
-                    _CategoryPill(
-                      label: '😀 Funny',
-                      colors: colors,
-                      onTap: () => _searchCategory('funny'),
-                    ),
-                    _CategoryPill(
-                      label: '❤️ Love',
-                      colors: colors,
-                      onTap: () => _searchCategory('love'),
-                    ),
-                    _CategoryPill(
-                      label: '🎮 Gaming',
-                      colors: colors,
-                      onTap: () => _searchCategory('gaming'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Text(
-                  'Popular',
-                  style: TextStyle(
-                    color: colors.text,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
                   ),
+                  Text('See all', style: TextStyle(color: colors.primary)),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 48,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  _CategoryPill(
+                    label: '🔥 Trending',
+                    colors: colors,
+                    onTap: _showTrending,
+                  ),
+                  _CategoryPill(
+                    label: '😀 Funny',
+                    colors: colors,
+                    onTap: () => _searchCategory('funny'),
+                  ),
+                  _CategoryPill(
+                    label: '❤️ Love',
+                    colors: colors,
+                    onTap: () => _searchCategory('love'),
+                  ),
+                  _CategoryPill(
+                    label: '🎮 Gaming',
+                    colors: colors,
+                    onTap: () => _searchCategory('gaming'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+              child: Text(
+                feedTitle,
+                style: TextStyle(
+                  color: colors.text,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Center(
                 child: Text(
-                  'Mais descobertas em breve',
+                  'Powered by GIPHY',
                   style: TextStyle(color: colors.textMuted),
                 ),
               ),
             ),
+          ),
 
+          TrendingContentWidget(
+            state: explorerState,
+            onRetry: _retryCurrentFeed,
+            onGifTap: (gif) {
+              context.pushNamed('/viewer', arguments: gif);
+            },
+          ),
+
+          if (explorerState.isLoadingMore)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ),
+
+          if (explorerState.loadMoreError != null)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-                child: Text(
-                  feedTitle,
-                  style: TextStyle(
-                    color: colors.text,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Text(
+                      explorerState.loadMoreError!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () {
+                        unawaited(explorerController.loadMoreTrendingGifs());
+                      },
+                      child: const Text('Tentar novamente'),
+                    ),
+                  ],
                 ),
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: Center(
-                  child: Text(
-                    'Powered by GIPHY',
-                    style: TextStyle(color: colors.textMuted),
-                  ),
-                ),
-              ),
-            ),
 
-            TrendingContentWidget(
-              state: explorerState,
-              onRetry: _retryCurrentFeed,
-              onGifTap: (gif) {
-                context.pushNamed('/viewer',arguments: gif);
-              },
-            ),
-
-            if (explorerState.isLoadingMore)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
-
-            if (explorerState.loadMoreError != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Text(
-                        explorerState.loadMoreError!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: colors.textMuted),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: () {
-                          unawaited(explorerController.loadMoreTrendingGifs());
-                        },
-                        child: const Text('Tentar novamente'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-          ],
-        ),
-      );
-      
-    
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        ],
+      ),
+    );
   }
 }
 

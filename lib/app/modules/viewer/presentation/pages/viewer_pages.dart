@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
+import 'package:gif_explorer/app/modules/viewer/presentation/controller/viewer_controller.dart';
 import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:share_plus/share_plus.dart';
+
 
 class ViewerPage extends StatefulWidget {
   const ViewerPage({
@@ -18,8 +22,21 @@ class ViewerPage extends StatefulWidget {
 }
 
 class _ViewerPageState extends State<ViewerPage> {
-  // Estado temporário para demonstrar a aparência do botão.
-  bool _isFavorite = false;
+  @override
+  void initState() {
+    super.initState();
+
+    // Aguarda a primeira montagem da tela antes de carregar o estado.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      unawaited(
+        context.read<ViewerController>().loadFavoriteStatus(
+          gifId: widget.gif.id,
+        ),
+      );
+    });
+  }
 
   Future<void> _shareGif() async {
     final shareText = widget.gif.title.isEmpty
@@ -45,15 +62,36 @@ class _ViewerPageState extends State<ViewerPage> {
     );
   }
 
-  void _toggleFavoritePreview() {
-    setState(() {
-      _isFavorite = !_isFavorite;
-    });
-  }
+  Future<void> _toggleFavorite() async {
+    final controller = context.read<ViewerController>();
 
+    if (controller.state.isCheckingFavorite ||
+        controller.state.isUpdatingFavorite) {
+      return;
+    }
+
+    await controller.toggleFavorite(widget.gif);
+
+    if (!mounted) return;
+
+    final state = controller.state;
+    final message = state.errorMessage ??
+        (state.isFavorite
+            ? 'GIF adicionado aos favoritos.'
+            : 'GIF removido dos favoritos.');
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
+    final viewerController = context.watch<ViewerController>();
+    final viewerState = viewerController.state;
+
+    final favoriteActionEnabled =
+        !viewerState.isCheckingFavorite && !viewerState.isUpdatingFavorite;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -67,12 +105,22 @@ class _ViewerPageState extends State<ViewerPage> {
         title: const SizedBox.shrink(),
         actions: [
           IconButton(
-            tooltip: _isFavorite ? 'Remover dos favoritos' : 'Favoritar',
-            onPressed: _toggleFavoritePreview,
-            icon: Icon(
-              _isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: colors.primary,
-            ),
+            tooltip: viewerState.isFavorite
+                ? 'Remover dos favoritos'
+                : 'Favoritar',
+            onPressed: favoriteActionEnabled ? _toggleFavorite : null,
+            icon: viewerState.isUpdatingFavorite
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(
+                    viewerState.isFavorite
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: colors.primary,
+                  ),
           ),
           IconButton(
             tooltip: 'Compartilhar',
@@ -136,15 +184,15 @@ class _ViewerPageState extends State<ViewerPage> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: _toggleFavoritePreview,
+                    onPressed: favoriteActionEnabled ? _toggleFavorite : null,
                     icon: Icon(
-                      _isFavorite
+                      viewerState.isFavorite
                           ? Icons.favorite
                           : Icons.bookmark_border,
                     ),
                     label: Text(
-                      _isFavorite
-                          ? 'Added to Favorites'
+                      viewerState.isFavorite
+                          ? 'Remove from Favorites'
                           : 'Add to Favorites',
                     ),
                   ),
