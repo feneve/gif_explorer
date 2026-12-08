@@ -5,7 +5,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/favorite/presentation/controller/favorite_controller.dart';
 import 'package:gif_explorer/app/modules/favorite/presentation/controller/state/favorite_state.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class FavoritePage extends StatefulWidget {
   const FavoritePage({super.key});

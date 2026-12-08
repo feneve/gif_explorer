@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:gif_explorer/app/core/failures/failure.dart';
 import 'package:gif_explorer/app/modules/favorite/domain/repository/favorites_repository.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class AddFavoriteGif {
   final IFavoritesRepository _repository;

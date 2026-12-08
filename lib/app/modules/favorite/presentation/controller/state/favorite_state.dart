@@ -1,5 +1,5 @@
 import 'package:gif_explorer/app/core/services/reactive/reactive_state.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 enum FavoriteStateEnum {
   initial,

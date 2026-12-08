@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/viewer/presentation/controller/viewer_controller.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 import 'package:share_plus/share_plus.dart';
 
 

@@ -4,7 +4,7 @@ import 'package:gif_explorer/app/core/failures/failure.dart';
 import 'package:gif_explorer/app/modules/explorer/data/datasource/explorer_remote_data_source.dart';
 import 'package:gif_explorer/app/modules/explorer/data/mapper/gif_mapper.dart';
 import 'package:gif_explorer/app/modules/explorer/domain/repository/explorer_repository.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class ExplorerRepository implements IExplorerRepository {
   final IExplorerRemoteDataSource explorerRemoteDataSource;

@@ -3,7 +3,7 @@ import 'package:gif_explorer/app/modules/favorite/domain/usecase/add_favorite_gi
 import 'package:gif_explorer/app/modules/favorite/domain/usecase/is_favorite_gif.dart';
 import 'package:gif_explorer/app/modules/favorite/domain/usecase/remove_favorite_gif.dart';
 import 'package:gif_explorer/app/modules/viewer/presentation/controller/state/viewer_state.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class ViewerController extends ReactiveController<ViewerState> {
   ViewerController(

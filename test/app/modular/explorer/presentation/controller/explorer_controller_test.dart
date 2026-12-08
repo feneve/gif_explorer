@@ -6,7 +6,7 @@ import 'package:gif_explorer/app/modules/explorer/domain/usecase/get_trending_gi
 import 'package:gif_explorer/app/modules/explorer/domain/usecase/search_gifs.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/explorer_controller.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/states/explorer_state.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 const testGif = Gif(
   id: 'gif-test-1',

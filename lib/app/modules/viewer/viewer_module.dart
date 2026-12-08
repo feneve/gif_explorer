@@ -1,7 +1,7 @@
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:gif_explorer/app/modules/viewer/presentation/controller/viewer_controller.dart';
 import 'package:gif_explorer/app/modules/viewer/presentation/pages/viewer_pages.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 final viewerModule = createModule(
   path: '/viewer',

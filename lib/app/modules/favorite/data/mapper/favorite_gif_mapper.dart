@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class FavoriteGifMapper {
   FavoriteGifMapper._();

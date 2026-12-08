@@ -1,4 +1,4 @@
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class GifMapper {
   GifMapper._();

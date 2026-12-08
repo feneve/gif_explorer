@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
-import 'package:gif_explorer/app/shared/domain/entities/gif.dart';
+import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class GifGridWidget extends StatelessWidget {
   const GifGridWidget({
