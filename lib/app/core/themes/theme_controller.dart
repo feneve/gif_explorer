@@ -4,17 +4,51 @@ import 'package:gif_explorer/app/core/services/theme_preference_service.dart';
 import 'package:gif_explorer/app/core/themes/theme_state.dart';
 
 class ThemeController extends ReactiveController<ThemeState> {
-  ThemeController(ThemePreferenceService preferenceService)
-      : _preferenceService = preferenceService,
-        super(
+  ThemeController(this._preferenceService)
+      : super(ThemeState(themeMode: ThemeMode.dark));
+
+  final IThemePreferenceService _preferenceService;
+
+  Future<void> initialize({bool? localIsDarkMode}) async {
+    bool? savedIsDarkMode;
+
+    try {
+      savedIsDarkMode = await _preferenceService.loadIsDarkMode();
+    } catch (error) {
+      debugPrint('Não foi possível carregar o tema do Firestore: $error');
+
+      // Se Firestore falhar, preserva a preferência local antiga, se houver.
+      if (localIsDarkMode != null) {
+        emit(
           ThemeState(
-            themeMode: preferenceService.loadIsDarkMode() == false
-                ? ThemeMode.light
-                : ThemeMode.dark,
+            themeMode:
+                localIsDarkMode ? ThemeMode.dark : ThemeMode.light,
           ),
         );
+      }
+      return;
+    }
 
-  final ThemePreferenceService _preferenceService;
+    // Migra a escolha local antiga somente se ainda não existir valor remoto.
+    if (savedIsDarkMode == null && localIsDarkMode != null) {
+      try {
+        await _preferenceService.saveIsDarkMode(localIsDarkMode);
+      } catch (error) {
+        debugPrint('Não foi possível migrar o tema para o Firestore: $error');
+      }
+    }
+
+    final isDark = savedIsDarkMode ?? localIsDarkMode;
+
+    // Sem preferência local ou remota, conserva o padrão dark.
+    if (isDark == null) return;
+
+    emit(
+      ThemeState(
+        themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      ),
+    );
+  }
 
   Future<void> toggleTheme() {
     final nextMode = state.themeMode == ThemeMode.dark
@@ -31,6 +65,7 @@ class ThemeController extends ReactiveController<ThemeState> {
 
     final isDark = themeMode == ThemeMode.dark;
 
+    // Atualiza a interface depois que o Firestore confirmar a gravação.
     await _preferenceService.saveIsDarkMode(isDark);
     emit(ThemeState(themeMode: themeMode));
   }

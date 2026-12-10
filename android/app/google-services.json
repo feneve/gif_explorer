@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "940661013002",
+    "project_id": "explorer-gif",
+    "storage_bucket": "explorer-gif.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:940661013002:android:4ae3866e7ae97085833df3",
+        "android_client_info": {
+          "package_name": "com.example.gif_explorer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCUxOgLrym_u1PPOBHCcE8ruQNiktzka0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

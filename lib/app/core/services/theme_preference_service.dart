@@ -1,27 +1,48 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-abstract class IThemePreferenceServise {
-  bool? loadIsDarkMode();
+abstract interface class IThemePreferenceService {
+  Future<bool?> loadIsDarkMode();
   Future<void> saveIsDarkMode(bool isDark);
 }
 
-class ThemePreferenceService implements IThemePreferenceServise {
-  final SharedPreferences _preferences;
-  ThemePreferenceService({required this._preferences});
+class ThemePreferenceService implements IThemePreferenceService {
+  ThemePreferenceService({
+    required FirebaseAuth auth,
+    required FirebaseFirestore firestore,
+  })  : _auth = auth,
+        _firestore = firestore;
 
-  static const String _themeModeKey = 'theme_mode';
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
+
+  DocumentReference<Map<String, dynamic>> get _themeDocument {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw StateError('Não há um usuário autenticado no Firebase.');
+    }
+
+    return _firestore
+        .collection('users')
+        .doc(user.uid)
+        .collection('preferences')
+        .doc('theme');
+  }
 
   @override
-  bool? loadIsDarkMode() {
-    return _preferences.getBool(_themeModeKey);
+  Future<bool?> loadIsDarkMode() async {
+    final document = await _themeDocument.get();
+    final isDark = document.data()?['isDarkMode'];
+
+    return isDark is bool ? isDark : null;
   }
 
   @override
   Future<void> saveIsDarkMode(bool isDark) async {
-    final wasSaved = await _preferences.setBool(_themeModeKey, isDark);
-
-    if (!wasSaved) {
-      throw StateError('Não foi possivel salvar a preferencia de tema');
-    }
+    await _themeDocument.set(
+      {'isDarkMode': isDark},
+      SetOptions(merge: true),
+    );
   }
 }
