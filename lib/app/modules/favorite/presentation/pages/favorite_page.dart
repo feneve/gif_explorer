@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:gif_explorer/app/core/l10n/app_error_l10n.dart';
 import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
-import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/favorite/presentation/controller/favorite_controller.dart';
 import 'package:gif_explorer/app/modules/favorite/presentation/controller/state/favorite_state.dart';
+import 'package:gif_explorer/app/modules/favorite/presentation/widget/favorite_collection_header.dart';
+import 'package:gif_explorer/app/modules/favorite/presentation/widget/favorite_empty_state.dart';
+import 'package:gif_explorer/app/modules/favorite/presentation/widget/favorite_error_view.dart';
+import 'package:gif_explorer/app/modules/favorite/presentation/widget/favorite_filter_bar.dart';
+import 'package:gif_explorer/app/modules/favorite/presentation/widget/favorite_gif_grid.dart';
 import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
 class FavoritePage extends StatefulWidget {
@@ -46,6 +50,19 @@ class _FavoritePageState extends State<FavoritePage> {
     }
   }
 
+  void _onSortSelected(bool showNewestFirst) {
+    setState(() {
+      _selectedFilter = 2;
+      if (!showNewestFirst) {
+        _selectedFilter = 0;
+      }
+    });
+  }
+
+  void _onFilterSelected(int filter) {
+    setState(() => _selectedFilter = filter);
+  }
+
   List<Gif> _getVisibleGifs(List<Gif> gifs) {
     if (_selectedFilter == 2) {
       return gifs.reversed.toList(growable: false);
@@ -54,12 +71,8 @@ class _FavoritePageState extends State<FavoritePage> {
     return gifs;
   }
 
-  // Mantenha aqui o seu método build atual.
-
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>()!;
-    final l10n = S.of(context);
     final controller = context.watch<FavoriteController>();
     final state = controller.state;
 
@@ -69,233 +82,36 @@ class _FavoritePageState extends State<FavoritePage> {
     }
 
     if (state.stateEnum == FavoriteStateEnum.error) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              state.error?.label(l10n) ?? l10n.loadFavoritesError,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: colors.textMuted),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: () => controller.loadFavorites(),
-              child: Text(l10n.retry),
-            ),
-          ],
-        ),
+      return FavoriteErrorView(
+        error: state.error,
+        onRetry: controller.loadFavorites,
       );
     }
 
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.favorite,
-                  color: colors.primary,
-                  size: 28,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l10n.collectionTitle,
-                    style: TextStyle(
-                      color: colors.text,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                PopupMenuButton<bool>(
-                  tooltip: l10n.sortFavoritesTooltip,
-                  icon: Icon(Icons.tune, color: colors.text),
-                  onSelected: (showNewestFirst) {
-                    setState(() {
-                      _selectedFilter = 2;
-                      if (!showNewestFirst) {
-                        _selectedFilter = 0;
-                      }
-                    });
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem<bool>(
-                      value: true,
-                      child: Text(l10n.sortNewestFirst),
-                    ),
-                    PopupMenuItem<bool>(
-                      value: false,
-                      child: Text(l10n.sortDefault),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          child: FavoriteCollectionHeader(
+            onSortSelected: _onSortSelected,
           ),
         ),
         SliverToBoxAdapter(
-          child: SizedBox(
-            height: 42,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              children: [
-                _CollectionFilterChip(
-                  label: l10n.filterAll,
-                  selected: _selectedFilter == 0,
-                  onSelected: () => setState(() => _selectedFilter = 0),
-                ),
-                
-                const SizedBox(width: 8),
-                _CollectionFilterChip(
-                  label: l10n.filterRecentlyAdded,
-                  selected: _selectedFilter == 2,
-                  onSelected: () => setState(() => _selectedFilter = 2),
-                ),
-              ],
-            ),
+          child: FavoriteFilterBar(
+            selectedFilter: _selectedFilter,
+            onFilterSelected: _onFilterSelected,
           ),
         ),
         if (state.stateEnum == FavoriteStateEnum.empty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
-              child: Text(
-                l10n.emptyFavorites,
-                style: TextStyle(color: colors.textMuted),
-              ),
-            ),
-          )
+          const FavoriteEmptyState()
         else
-          SliverPadding(
-            padding: const EdgeInsets.all(20),
-            sliver: SliverGrid(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final gifs = _getVisibleGifs(state.gifs);
-                  final gif = gifs[index];
-
-                  return _FavoriteGifCard(
-                    gif: gif,
-                    onTap: () {
-                      context.pushNamed('/viewer', arguments: gif);
-                    },
-                    onRemove: () => _removeFavorite(gif.id),
-                  );
-                },
-                childCount: state.gifs.length,
-              ),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.9,
-              ),
-            ),
+          FavoriteGifGrid(
+            gifs: _getVisibleGifs(state.gifs),
+            onGifTap: (gif) {
+              context.pushNamed('/viewer', arguments: gif);
+            },
+            onRemove: _removeFavorite,
           ),
       ],
-    );
-  }
-}
-
-class _CollectionFilterChip extends StatelessWidget {
-  const _CollectionFilterChip({
-    required this.label,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>()!;
-
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onSelected(),
-      selectedColor: colors.primary,
-      backgroundColor: colors.surfaceVariant,
-      labelStyle: TextStyle(
-        color: selected ? Colors.white : colors.textMuted,
-      ),
-      shape: const StadiumBorder(),
-      side: BorderSide.none,
-    );
-  }
-}
-
-class _FavoriteGifCard extends StatelessWidget {
-  const _FavoriteGifCard({
-    required this.gif,
-    required this.onTap,
-    required this.onRemove,
-  });
-
-  final Gif gif;
-  final VoidCallback onTap;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<AppColors>()!;
-
-    return Material(
-      color: colors.surfaceVariant,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.network(
-              gif.previewUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return ColoredBox(
-                  color: colors.surfaceVariant,
-                  child: Icon(
-                    Icons.broken_image_outlined,
-                    color: colors.textMuted,
-                  ),
-                );
-              },
-            ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Material(
-                color: colors.primary,
-                shape: const CircleBorder(),
-                child: IconButton(
-                  tooltip: S.of(context).removeFavoriteTooltip,
-                  onPressed: onRemove,
-                  icon: const Icon(
-                    Icons.favorite,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                  constraints: const BoxConstraints.tightFor(
-                    width: 36,
-                    height: 36,
-                  ),
-                  padding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
-import 'package:gif_explorer/app/core/l10n/app_error_l10n.dart';
 import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
-import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/explorer_controller.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_categories_header.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_categories_list.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_feed_title.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_load_more_error.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_loading_more.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_powered_by.dart';
+import 'package:gif_explorer/app/modules/explorer/presentation/widget/explorer_search_field.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/widget/trending_content_widget.dart';
 
 class ExplorerPage extends StatefulWidget {
@@ -57,7 +62,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
     unawaited(explorerController.loadMoreTrendingGifs());
   }
 
-  void _searchCategory(String query) {
+  void _searchGifs(String query) {
     unawaited(
       context.read<ExplorerController>().searchGifs(
         limit: 4,
@@ -85,6 +90,12 @@ class _ExplorerPageState extends State<ExplorerPage> {
     unawaited(controller.searchGifs(limit: 4, offset: 0, query: query));
   }
 
+  void _retryLoadMore() {
+    unawaited(
+      context.read<ExplorerController>().loadMoreTrendingGifs(),
+    );
+  }
+
   @override
   void dispose() {
     _scrollController
@@ -94,13 +105,10 @@ class _ExplorerPageState extends State<ExplorerPage> {
     super.dispose();
   }
 
-  // Mantenha aqui o seu método build atual, sem alterações.
-
   @override
   Widget build(BuildContext context) {
     final explorerController = context.watch<ExplorerController>();
     final explorerState = explorerController.state;
-    final colors = Theme.of(context).extension<AppColors>()!;
     final l10n = S.of(context);
 
     final feedTitle = explorerState.searchQuery == null
@@ -113,117 +121,28 @@ class _ExplorerPageState extends State<ExplorerPage> {
         controller: _scrollController,
         slivers: [
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: TextField(
-                textInputAction: TextInputAction.search,
-                onSubmitted: (query) {
-                  unawaited(
-                    explorerController.searchGifs(
-                      limit: 4,
-                      offset: 0,
-                      query: query,
-                    ),
-                  );
-                },
-                decoration: InputDecoration(
-                  hintText: l10n.searchHint,
-                  hintStyle: TextStyle(color: colors.textMuted),
-                  prefixIcon: Icon(Icons.search, color: colors.textMuted),
-                  errorText: explorerState.searchInputError?.label(l10n),
-                  filled: true,
-                  fillColor: colors.surfaceVariant,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(28),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
+            child: ExplorerSearchField(
+              searchInputError: explorerState.searchInputError,
+              onSubmitted: _searchGifs,
             ),
           ),
-
-          // Categorias acima do feed.
+          const SliverToBoxAdapter(
+            child: ExplorerCategoriesHeader(),
+          ),
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.categoriesTitle,
-                    style: TextStyle(
-                      color: colors.text,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text(
-                    l10n.seeAll,
-                    style: TextStyle(color: colors.primary),
-                  ),
-                ],
-              ),
+            child: ExplorerCategoriesList(
+              onTrendingTap: _showTrending,
+              onFunnyTap: () => _searchGifs('funny'),
+              onLoveTap: () => _searchGifs('love'),
+              onGamingTap: () => _searchGifs('gaming'),
             ),
           ),
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: 48,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _CategoryPill(
-                    label: l10n.categoryTrending,
-                    colors: colors,
-                    onTap: _showTrending,
-                  ),
-                  _CategoryPill(
-                    label: l10n.categoryFunny,
-                    colors: colors,
-                    onTap: () => _searchCategory('funny'),
-                  ),
-                  _CategoryPill(
-                    label: l10n.categoryLove,
-                    colors: colors,
-                    onTap: () => _searchCategory('love'),
-                  ),
-                  _CategoryPill(
-                    label: l10n.categoryGaming,
-                    colors: colors,
-                    onTap: () => _searchCategory('gaming'),
-                  ),
-                ],
-              ),
-            ),
+            child: ExplorerFeedTitle(title: feedTitle),
           ),
-
-
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-              child: Text(
-                feedTitle,
-                style: TextStyle(
-                  color: colors.text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
+          const SliverToBoxAdapter(
+            child: ExplorerPoweredBy(),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-              child: Center(
-                child: Text(
-                  l10n.poweredByGiphy,
-                  style: TextStyle(color: colors.textMuted),
-                ),
-              ),
-            ),
-          ),
-
           TrendingContentWidget(
             state: explorerState,
             onRetry: _retryCurrentFeed,
@@ -231,73 +150,15 @@ class _ExplorerPageState extends State<ExplorerPage> {
               context.pushNamed('/viewer', arguments: gif);
             },
           ),
-
           if (explorerState.isLoadingMore)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ),
-
+            const ExplorerLoadingMore(),
           if (explorerState.loadMoreError != null)
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    Text(
-                      explorerState.loadMoreError!.label(l10n),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: colors.textMuted),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () {
-                        unawaited(explorerController.loadMoreTrendingGifs());
-                      },
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                ),
-              ),
+            ExplorerLoadMoreError(
+              error: explorerState.loadMoreError!,
+              onRetry: _retryLoadMore,
             ),
-
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
-      ),
-    );
-  }
-}
-
-class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({
-    required this.label,
-    required this.colors,
-    required this.onTap,
-  });
-
-  final String label;
-  final AppColors colors;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: Material(
-        color: colors.surfaceVariant,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Center(
-              child: Text(label, style: TextStyle(color: colors.text)),
-            ),
-          ),
-        ),
       ),
     );
   }
