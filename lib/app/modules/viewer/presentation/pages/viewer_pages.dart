@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:gif_explorer/app/core/l10n/app_error_l10n.dart';
+import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/viewer/presentation/controller/viewer_controller.dart';
 import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
@@ -56,8 +58,8 @@ class _ViewerPageState extends State<ViewerPage> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Link do GIF copiado.'),
+      SnackBar(
+        content: Text(S.of(context).linkCopied),
       ),
     );
   }
@@ -75,10 +77,12 @@ class _ViewerPageState extends State<ViewerPage> {
     if (!mounted) return;
 
     final state = controller.state;
-    final message = state.errorMessage ??
-        (state.isFavorite
-            ? 'GIF adicionado aos favoritos.'
-            : 'GIF removido dos favoritos.');
+    final l10n = S.of(context);
+    final message = state.error != null
+        ? state.error!.label(l10n)
+        : (state.isFavorite
+            ? l10n.favoriteAdded
+            : l10n.favoriteRemoved);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -87,6 +91,7 @@ class _ViewerPageState extends State<ViewerPage> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
+    final l10n = S.of(context);
     final viewerController = context.watch<ViewerController>();
     final viewerState = viewerController.state;
 
@@ -98,7 +103,7 @@ class _ViewerPageState extends State<ViewerPage> {
       appBar: AppBar(
         backgroundColor: colors.background,
         leading: IconButton(
-          tooltip: 'Voltar',
+          tooltip: l10n.backTooltip,
           onPressed: () => context.pop(),
           icon: const Icon(Icons.arrow_back),
         ),
@@ -106,8 +111,8 @@ class _ViewerPageState extends State<ViewerPage> {
         actions: [
           IconButton(
             tooltip: viewerState.isFavorite
-                ? 'Remover dos favoritos'
-                : 'Favoritar',
+                ? l10n.removeFavoriteTooltip
+                : l10n.addFavoriteTooltip,
             onPressed: favoriteActionEnabled ? _toggleFavorite : null,
             icon: viewerState.isUpdatingFavorite
                 ? const SizedBox(
@@ -123,7 +128,7 @@ class _ViewerPageState extends State<ViewerPage> {
                   ),
           ),
           IconButton(
-            tooltip: 'Compartilhar',
+            tooltip: l10n.shareTooltip,
             onPressed: _shareGif,
             icon: const Icon(Icons.share_outlined),
           ),
@@ -162,7 +167,7 @@ class _ViewerPageState extends State<ViewerPage> {
                   const SizedBox(height: 16),
                   Text(
                     widget.gif.title.isEmpty
-                        ? 'GIF sem título'
+                        ? l10n.untitledGif
                         : widget.gif.title,
                     style: TextStyle(
                       color: colors.text,
@@ -174,13 +179,13 @@ class _ViewerPageState extends State<ViewerPage> {
                   FilledButton.icon(
                     onPressed: _shareGif,
                     icon: const Icon(Icons.share),
-                    label: const Text('Share GIF'),
+                    label: Text(l10n.shareGifButton),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: _copyLink,
                     icon: const Icon(Icons.content_copy),
-                    label: const Text('Copy Link'),
+                    label: Text(l10n.copyLinkButton),
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
@@ -192,8 +197,8 @@ class _ViewerPageState extends State<ViewerPage> {
                     ),
                     label: Text(
                       viewerState.isFavorite
-                          ? 'Remove from Favorites'
-                          : 'Add to Favorites',
+                          ? l10n.removeFromFavoritesButton
+                          : l10n.addToFavoritesButton,
                     ),
                   ),
                 ],

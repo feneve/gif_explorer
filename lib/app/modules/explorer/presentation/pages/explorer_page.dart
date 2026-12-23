@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:gif_explorer/app/core/l10n/app_error_l10n.dart';
+import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/explorer_controller.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/widget/trending_content_widget.dart';
@@ -99,10 +101,11 @@ class _ExplorerPageState extends State<ExplorerPage> {
     final explorerController = context.watch<ExplorerController>();
     final explorerState = explorerController.state;
     final colors = Theme.of(context).extension<AppColors>()!;
+    final l10n = S.of(context);
 
     final feedTitle = explorerState.searchQuery == null
-        ? 'Trending'
-        : 'Categoria: ${explorerState.searchQuery}';
+        ? l10n.feedTrending
+        : l10n.feedCategory(explorerState.searchQuery!);
 
     return SafeArea(
       bottom: false,
@@ -124,10 +127,10 @@ class _ExplorerPageState extends State<ExplorerPage> {
                   );
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search for GIFs...',
+                  hintText: l10n.searchHint,
                   hintStyle: TextStyle(color: colors.textMuted),
                   prefixIcon: Icon(Icons.search, color: colors.textMuted),
-                  errorText: explorerState.searchInputError,
+                  errorText: explorerState.searchInputError?.label(l10n),
                   filled: true,
                   fillColor: colors.surfaceVariant,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -148,14 +151,17 @@ class _ExplorerPageState extends State<ExplorerPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Categories',
+                    l10n.categoriesTitle,
                     style: TextStyle(
                       color: colors.text,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text('See all', style: TextStyle(color: colors.primary)),
+                  Text(
+                    l10n.seeAll,
+                    style: TextStyle(color: colors.primary),
+                  ),
                 ],
               ),
             ),
@@ -168,22 +174,22 @@ class _ExplorerPageState extends State<ExplorerPage> {
                 scrollDirection: Axis.horizontal,
                 children: [
                   _CategoryPill(
-                    label: '🔥 Trending',
+                    label: l10n.categoryTrending,
                     colors: colors,
                     onTap: _showTrending,
                   ),
                   _CategoryPill(
-                    label: '😀 Funny',
+                    label: l10n.categoryFunny,
                     colors: colors,
                     onTap: () => _searchCategory('funny'),
                   ),
                   _CategoryPill(
-                    label: '❤️ Love',
+                    label: l10n.categoryLove,
                     colors: colors,
                     onTap: () => _searchCategory('love'),
                   ),
                   _CategoryPill(
-                    label: '🎮 Gaming',
+                    label: l10n.categoryGaming,
                     colors: colors,
                     onTap: () => _searchCategory('gaming'),
                   ),
@@ -211,7 +217,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Center(
                 child: Text(
-                  'Powered by GIPHY',
+                  l10n.poweredByGiphy,
                   style: TextStyle(color: colors.textMuted),
                 ),
               ),
@@ -241,7 +247,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
                 child: Column(
                   children: [
                     Text(
-                      explorerState.loadMoreError!,
+                      explorerState.loadMoreError!.label(l10n),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: colors.textMuted),
                     ),
@@ -250,7 +256,7 @@ class _ExplorerPageState extends State<ExplorerPage> {
                       onPressed: () {
                         unawaited(explorerController.loadMoreTrendingGifs());
                       },
-                      child: const Text('Tentar novamente'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),

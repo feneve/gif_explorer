@@ -1,3 +1,4 @@
+import 'package:gif_explorer/app/core/errors/app_error.dart';
 import 'package:gif_explorer/app/core/services/reactive/reactive_controller.dart';
 import 'package:gif_explorer/app/modules/favorite/domain/usecase/get_favorite_gifs.dart';
 import 'package:gif_explorer/app/modules/favorite/domain/usecase/remove_favorite_gif.dart';
@@ -16,7 +17,7 @@ class FavoriteController extends ReactiveController<FavoriteState> {
     emit(
       state.copyWith(
         stateEnum: FavoriteStateEnum.loading,
-        clearErrorMessage: true,
+        clearError: true,
       ),
     );
 
@@ -27,7 +28,7 @@ class FavoriteController extends ReactiveController<FavoriteState> {
         emit(
           state.copyWith(
             stateEnum: FavoriteStateEnum.error,
-            errorMessage: 'Não foi possível carregar os favoritos.',
+            error: AppError.loadFavorites,
           ),
         );
       },
@@ -51,7 +52,7 @@ class FavoriteController extends ReactiveController<FavoriteState> {
       (_) {
         emit(
           state.copyWith(
-            errorMessage: 'Não foi possível remover este GIF.',
+            error: AppError.removeFavorite,
           ),
         );
       },
@@ -59,7 +60,7 @@ class FavoriteController extends ReactiveController<FavoriteState> {
         if (!removed) {
           emit(
             state.copyWith(
-              errorMessage: 'Este GIF não está nos favoritos.',
+              error: AppError.favoriteNotFound,
             ),
           );
           return;

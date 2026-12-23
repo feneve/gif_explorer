@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:gif_explorer/app/core/errors/app_error.dart';
 import 'package:gif_explorer/app/core/failures/failure.dart';
 import 'package:gif_explorer/app/modules/explorer/domain/repository/explorer_repository.dart';
 import 'package:gif_explorer/app/modules/explorer/domain/usecase/get_trending_gifs.dart';
@@ -113,8 +114,8 @@ void main() {
       ExplorerStateEnum.error,
     ]);
     expect(
-      controller.state.errorMensagem,
-      'Verifique sua conexão e tente novamente.',
+      controller.state.error,
+      AppError.network,
     );
   });
 

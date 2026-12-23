@@ -1,3 +1,4 @@
+import 'package:gif_explorer/app/core/errors/app_error.dart';
 import 'package:gif_explorer/app/core/failures/failure.dart';
 import 'package:gif_explorer/app/core/services/reactive/reactive_controller.dart';
 import 'package:gif_explorer/app/modules/explorer/domain/usecase/get_trending_gifs.dart';
@@ -28,7 +29,7 @@ class ExplorerController extends ReactiveController<ExplorerState> {
         emit(
           ExplorerState(
             stateEnum: ExplorerStateEnum.error,
-            errorMensagem: _messageFor(failure),
+            error: _errorFor(failure),
           ),
         );
       },
@@ -81,7 +82,7 @@ class ExplorerController extends ReactiveController<ExplorerState> {
         emit(
           state.copyWith(
             isLoadingMore: false,
-            loadMoreError: _messageFor(failure),
+            loadMoreError: _errorFor(failure),
           ),
         );
       },
@@ -114,14 +115,14 @@ class ExplorerController extends ReactiveController<ExplorerState> {
     final normalizedQuery = query.trim();
 
     if (normalizedQuery.isEmpty) {
-      emit(state.copyWith(searchInputError: 'Digite um termo para buscar.'));
+      emit(state.copyWith(searchInputError: AppError.searchEmptyQuery));
       return;
     }
 
     if (normalizedQuery.length > 50) {
       emit(
         state.copyWith(
-          searchInputError: 'A busca pode ter no máximo 50 caracteres.',
+          searchInputError: AppError.searchTooLong,
         ),
       );
       return;
@@ -134,7 +135,7 @@ class ExplorerController extends ReactiveController<ExplorerState> {
         searchQuery: normalizedQuery,
         hasMore: false,
         isLoadingMore: false,
-        clearErrorMensagem: true,
+        clearError: true,
         clearLoadMoreError: true,
         clearSearchInputError: true,
       ),
@@ -151,7 +152,7 @@ class ExplorerController extends ReactiveController<ExplorerState> {
         emit(
           state.copyWith(
             stateEnum: ExplorerStateEnum.error,
-            errorMensagem: _messageFor(failure),
+            error: _errorFor(failure),
             hasMore: false,
           ),
         );
@@ -163,7 +164,7 @@ class ExplorerController extends ReactiveController<ExplorerState> {
               stateEnum: ExplorerStateEnum.empty,
               gifs: const [],
               hasMore: false,
-              clearErrorMensagem: true,
+              clearError: true,
             ),
           );
           return;
@@ -177,22 +178,22 @@ class ExplorerController extends ReactiveController<ExplorerState> {
             stateEnum: ExplorerStateEnum.success,
             gifs: gifs,
             hasMore: hasMore,
-            clearErrorMensagem: true,
+            clearError: true,
           ),
         );
       },
     );
   }
 
-  String _messageFor(IFailure failure) {
+  AppError _errorFor(IFailure failure) {
     if (failure is NetworkFailure) {
-      return 'Verifique sua conexão e tente novamente.';
+      return AppError.network;
     }
 
     if (failure is InvalidResponseFailure) {
-      return 'A resposta recebida não estava no formato esperado.';
+      return AppError.invalidResponse;
     }
 
-    return 'Ocorreu um erro inesperado. Tente novamente.';
+    return AppError.unexpected;
   }
 }

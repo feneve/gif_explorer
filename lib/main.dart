@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:gif_explorer/app/app_module.dart';
 import 'package:gif_explorer/app/app_widget.dart';
+import 'package:gif_explorer/app/core/services/localization/language_controller.dart';
 import 'package:gif_explorer/app/core/services/theme_preference_service.dart';
 import 'package:gif_explorer/app/core/themes/theme_controller.dart';
 import 'package:gif_explorer/firebase_options.dart';
@@ -40,6 +41,8 @@ Future<void> main() async {
     localIsDarkMode: preferences.getBool('theme_mode'),
   );
 
+  final languageController = LanguageController(preferences)..initialize();
+
   runApp(
     ModularApp(
       module: createAppModule(preferences),
@@ -51,6 +54,11 @@ Future<void> main() async {
           )
           ..addListenable<ThemeController>(
             () => themeController,
+            (controller) => controller,
+            (controller) => controller.dispose(),
+          )
+          ..addListenable<LanguageController>(
+            () => languageController,
             (controller) => controller,
             (controller) => controller.dispose(),
           );

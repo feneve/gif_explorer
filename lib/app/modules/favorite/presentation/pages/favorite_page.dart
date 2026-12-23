@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:gif_explorer/app/core/l10n/app_error_l10n.dart';
+import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/favorite/presentation/controller/favorite_controller.dart';
 import 'package:gif_explorer/app/modules/favorite/presentation/controller/state/favorite_state.dart';
@@ -36,10 +38,10 @@ class _FavoritePageState extends State<FavoritePage> {
 
     if (!mounted) return;
 
-    final errorMessage = controller.state.errorMessage;
-    if (errorMessage != null) {
+    final error = controller.state.error;
+    if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage)),
+        SnackBar(content: Text(error.label(S.of(context)))),
       );
     }
   }
@@ -57,6 +59,7 @@ class _FavoritePageState extends State<FavoritePage> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
+    final l10n = S.of(context);
     final controller = context.watch<FavoriteController>();
     final state = controller.state;
 
@@ -71,14 +74,14 @@ class _FavoritePageState extends State<FavoritePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              state.errorMessage ?? 'Não foi possível carregar os favoritos.',
+              state.error?.label(l10n) ?? l10n.loadFavoritesError,
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.textMuted),
             ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: () => controller.loadFavorites(),
-              child: const Text('Tentar novamente'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
@@ -100,7 +103,7 @@ class _FavoritePageState extends State<FavoritePage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'My Collection',
+                    l10n.collectionTitle,
                     style: TextStyle(
                       color: colors.text,
                       fontSize: 22,
@@ -109,7 +112,7 @@ class _FavoritePageState extends State<FavoritePage> {
                   ),
                 ),
                 PopupMenuButton<bool>(
-                  tooltip: 'Ordenar favoritos',
+                  tooltip: l10n.sortFavoritesTooltip,
                   icon: Icon(Icons.tune, color: colors.text),
                   onSelected: (showNewestFirst) {
                     setState(() {
@@ -119,14 +122,14 @@ class _FavoritePageState extends State<FavoritePage> {
                       }
                     });
                   },
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
                     PopupMenuItem<bool>(
                       value: true,
-                      child: Text('Mais recentes primeiro'),
+                      child: Text(l10n.sortNewestFirst),
                     ),
                     PopupMenuItem<bool>(
                       value: false,
-                      child: Text('Ordem padrão'),
+                      child: Text(l10n.sortDefault),
                     ),
                   ],
                 ),
@@ -142,14 +145,14 @@ class _FavoritePageState extends State<FavoritePage> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
                 _CollectionFilterChip(
-                  label: 'All',
+                  label: l10n.filterAll,
                   selected: _selectedFilter == 0,
                   onSelected: () => setState(() => _selectedFilter = 0),
                 ),
                 
                 const SizedBox(width: 8),
                 _CollectionFilterChip(
-                  label: 'Recently Added',
+                  label: l10n.filterRecentlyAdded,
                   selected: _selectedFilter == 2,
                   onSelected: () => setState(() => _selectedFilter = 2),
                 ),
@@ -162,7 +165,7 @@ class _FavoritePageState extends State<FavoritePage> {
             hasScrollBody: false,
             child: Center(
               child: Text(
-                'Você ainda não tem GIFs favoritos.',
+                l10n.emptyFavorites,
                 style: TextStyle(color: colors.textMuted),
               ),
             ),
@@ -275,7 +278,7 @@ class _FavoriteGifCard extends StatelessWidget {
                 color: colors.primary,
                 shape: const CircleBorder(),
                 child: IconButton(
-                  tooltip: 'Remover dos favoritos',
+                  tooltip: S.of(context).removeFavoriteTooltip,
                   onPressed: onRemove,
                   icon: const Icon(
                     Icons.favorite,

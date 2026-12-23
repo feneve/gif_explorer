@@ -1,3 +1,4 @@
+import 'package:gif_explorer/app/core/errors/app_error.dart';
 import 'package:gif_explorer/app/core/services/reactive/reactive_state.dart';
 import 'package:gif_explorer/app/modules/shared/domain/entities/gif.dart';
 
@@ -12,26 +13,24 @@ enum FavoriteStateEnum {
 class FavoriteState extends ReactiveState {
   final FavoriteStateEnum stateEnum;
   final List<Gif> gifs;
-  final String? errorMessage;
+  final AppError? error;
 
   const FavoriteState({
     this.stateEnum = FavoriteStateEnum.initial,
     this.gifs = const [],
-    this.errorMessage,
+    this.error,
   });
 
   FavoriteState copyWith({
     FavoriteStateEnum? stateEnum,
     List<Gif>? gifs,
-    String? errorMessage,
-    bool clearErrorMessage = false,
+    AppError? error,
+    bool clearError = false,
   }) {
     return FavoriteState(
       stateEnum: stateEnum ?? this.stateEnum,
       gifs: gifs ?? this.gifs,
-      errorMessage: clearErrorMessage
-          ? null
-          : errorMessage ?? this.errorMessage,
+      error: clearError ? null : error ?? this.error,
     );
   }
 }

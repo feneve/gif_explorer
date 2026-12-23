@@ -1,3 +1,4 @@
+import 'package:gif_explorer/app/core/errors/app_error.dart';
 import 'package:gif_explorer/app/core/services/reactive/reactive_controller.dart';
 import 'package:gif_explorer/app/modules/favorite/domain/usecase/add_favorite_gif.dart';
 import 'package:gif_explorer/app/modules/favorite/domain/usecase/is_favorite_gif.dart';
@@ -20,7 +21,7 @@ class ViewerController extends ReactiveController<ViewerState> {
     emit(
       state.copyWith(
         isCheckingFavorite: true,
-        clearErrorMessage: true,
+        clearError: true,
       ),
     );
 
@@ -31,7 +32,7 @@ class ViewerController extends ReactiveController<ViewerState> {
         emit(
           state.copyWith(
             isCheckingFavorite: false,
-            errorMessage: 'Não foi possível verificar o favorito.',
+            error: AppError.checkFavorite,
           ),
         );
       },
@@ -52,7 +53,7 @@ class ViewerController extends ReactiveController<ViewerState> {
     emit(
       state.copyWith(
         isUpdatingFavorite: true,
-        clearErrorMessage: true,
+        clearError: true,
       ),
     );
 
@@ -64,7 +65,7 @@ class ViewerController extends ReactiveController<ViewerState> {
           emit(
             state.copyWith(
               isUpdatingFavorite: false,
-              errorMessage: 'Não foi possível remover dos favoritos.',
+              error: AppError.removeFavoriteAction,
             ),
           );
         },
@@ -88,7 +89,7 @@ class ViewerController extends ReactiveController<ViewerState> {
         emit(
           state.copyWith(
             isUpdatingFavorite: false,
-            errorMessage: 'Não foi possível adicionar aos favoritos.',
+            error: AppError.addFavorite,
           ),
         );
       },

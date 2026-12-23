@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
+import 'package:gif_explorer/app/core/services/localization/language_controller.dart';
+import 'package:gif_explorer/app/core/services/localization/language_state.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/core/themes/theme_controller.dart';
 
@@ -21,8 +24,10 @@ class _AppShellPageState extends State<AppShellPage> {
   @override
   Widget build(BuildContext context) {
     final themeController = context.watch<ThemeController>();
+    final languageController = context.watch<LanguageController>();
     final colors = Theme.of(context).extension<AppColors>()!;
     final isDark = themeController.state.themeMode == ThemeMode.dark;
+    final l10n = S.of(context);
 
     // O destaque é derivado da rota atual, não guardado separadamente.
     final currentPath = context.routeState().uri.path;
@@ -36,10 +41,30 @@ class _AppShellPageState extends State<AppShellPage> {
       appBar: AppBar(
         backgroundColor: colors.surface,
         foregroundColor: colors.text,
-        title: const Text('GIF Explorer'),
+        title: Text(l10n.appTitle),
         actions: [
+          PopupMenuButton<AppLanguage>(
+            tooltip: l10n.languageTooltip,
+            icon: Icon(Icons.translate, color: colors.text),
+            initialValue: languageController.state.language,
+            onSelected: (language) {
+              languageController.setLanguage(language);
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: AppLanguage.pt,
+                child: Text(l10n.languagePortuguese),
+              ),
+              PopupMenuItem(
+                value: AppLanguage.en,
+                child: Text(l10n.languageEnglish),
+              ),
+            ],
+          ),
           IconButton(
-            tooltip: isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro',
+            tooltip: isDark
+                ? l10n.themeToggleToLight
+                : l10n.themeToggleToDark,
             onPressed: themeController.toggleTheme,
             icon: Icon(
               isDark ? Icons.dark_mode : Icons.light_mode,
@@ -54,16 +79,16 @@ class _AppShellPageState extends State<AppShellPage> {
         onDestinationSelected: (index) {
           _outletKey.currentState?.navigate(_routes[index]);
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Explore',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l10n.navExplore,
           ),
           NavigationDestination(
-            icon: Icon(Icons.favorite_border),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Favorite',
+            icon: const Icon(Icons.favorite_border),
+            selectedIcon: const Icon(Icons.favorite),
+            label: l10n.navFavorite,
           ),
         ],
       ),

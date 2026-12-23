@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gif_explorer/app/core/errors/app_error.dart';
+import 'package:gif_explorer/app/core/l10n/app_error_l10n.dart';
+import 'package:gif_explorer/app/core/l10n/generated/l10n.dart';
 import 'package:gif_explorer/app/core/themes/app_colors.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/controller/states/explorer_state.dart';
 import 'package:gif_explorer/app/modules/explorer/presentation/widget/gif_grade_widget.dart';
@@ -19,6 +22,7 @@ class TrendingContentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
+    final l10n = S.of(context);
 
     switch (state.stateEnum) {
       case ExplorerStateEnum.initial:
@@ -41,7 +45,7 @@ class TrendingContentWidget extends StatelessWidget {
             padding: const EdgeInsets.all(24),
             child: Center(
               child: Text(
-                'Nenhum GIF encontrado.',
+                l10n.emptyGifs,
                 style: TextStyle(color: colors.textMuted),
               ),
             ),
@@ -55,15 +59,14 @@ class TrendingContentWidget extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  state.errorMensagem ??
-                      'Não foi possível carregar os GIFs.',
+                  (state.error ?? AppError.loadGifs).label(l10n),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: colors.textMuted),
                 ),
                 const SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: onRetry,
-                  child: const Text('Tentar novamente'),
+                  child: Text(l10n.retry),
                 ),
               ],
             ),
